@@ -1,0 +1,995 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>مقهى بريوش توينز | TWINES CROISSANT</title>
+
+  <!-- Google Fonts: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FDF8F2',
+            'cream-dark': '#F4EAE0',
+            brand: '#E06D06',
+            'brand-dark': '#C25B00',
+            brown: '#8B3A00',
+            espresso: '#4A2208',
+          },
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 4px 20px -2px rgba(74, 34, 8, 0.08)',
+            card: '0 2px 12px rgba(74, 34, 8, 0.06)',
+            float: '0 10px 30px -5px rgba(74, 34, 8, 0.25)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- QRCode.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #FDF8F2;
+      color: #4A2208;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Hide scrollbar for category tabs */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Smooth card entrance animation */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.28s ease-out forwards;
+    }
+
+    /* Drawer & Modal transitions */
+    .drawer-backdrop {
+      transition: opacity 0.25s ease;
+    }
+    .drawer-panel {
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Toast animation */
+    @keyframes toastIn {
+      0% { opacity: 0; transform: translate(-50%, 16px); }
+      100% { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-show {
+      animation: toastIn 0.25s ease-out forwards;
+    }
+
+    /* Custom subtle pattern for header */
+    .header-pattern {
+      background-color: #FDF8F2;
+      background-image: radial-gradient(rgba(224, 109, 6, 0.08) 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+  </style>
+</head>
+<body class="bg-cream text-espresso min-h-screen pb-28 antialiased selection:bg-brand/20 selection:text-espresso">
+
+  <!-- ==================== Header ==================== -->
+  <header class="header-pattern pt-6 pb-4 px-4 relative border-b border-cream-dark">
+    <div class="max-w-3xl mx-auto flex flex-col items-center text-center relative">
+      <!-- QR Code Button -->
+      <button
+        id="openQrBtn"
+        type="button"
+        aria-label="عرض رمز QR"
+        class="absolute left-0 top-0 flex items-center gap-1.5 bg-white hover:bg-cream-dark active:scale-95 transition-all text-brown border border-brand/20 shadow-card rounded-full px-3 py-2 text-xs font-bold cursor-pointer"
+      >
+        <svg class="w-4 h-4 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          <path d="M14 14h3v3h-3z"></path>
+          <path d="M18 18h3v3h-3z"></path>
+          <path d="M14 21h2"></path>
+          <path d="M21 14v2"></path>
+        </svg>
+        <span class="hidden sm:inline">رمز QR</span>
+      </button>
+
+      <!-- Inline SVG Croissant Logo -->
+      <div class="mb-2 drop-shadow-sm">
+        <svg class="w-24 h-14 mx-auto" viewBox="0 0 120 70" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- Main Croissant Body -->
+          <path d="M12 52C12 36 24 22 40 16C46 10 53 7 60 7C67 7 74 10 80 16C96 22 108 36 108 52C108 55 104 57 98 55C92 53 86 48 81 47C75 46 68 48 60 48C52 48 45 46 39 47C34 48 28 53 22 55C16 57 12 55 12 52Z" fill="#E06D06" stroke="#8B3A00" stroke-width="3" stroke-linejoin="round"/>
+          <!-- Center Segment Highlight -->
+          <path d="M46 15C46 15 51 32 50 47" stroke="#8B3A00" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M74 15C74 15 69 32 70 47" stroke="#8B3A00" stroke-width="2.6" stroke-linecap="round"/>
+          <!-- Side Segments -->
+          <path d="M31 23C31 23 34 36 33 49" stroke="#8B3A00" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M89 23C89 23 86 36 87 49" stroke="#8B3A00" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- Inner Texture Strokes -->
+          <path d="M56 14C55 21 56 26 57 32" stroke="#F6A23A" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M64 14C65 21 64 26 63 32" stroke="#F6A23A" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M38 25C39 30 39 34 40 38" stroke="#F6A23A" stroke-width="2" stroke-linecap="round"/>
+          <path d="M82 25C81 30 81 34 80 38" stroke="#F6A23A" stroke-width="2" stroke-linecap="round"/>
+          <path d="M22 36C23 40 23 43 22 47" stroke="#8B3A00" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M98 36C97 40 97 43 98 47" stroke="#8B3A00" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <!-- Cafe Title -->
+      <h1 class="text-3xl sm:text-4xl font-black text-brown tracking-tight leading-tight">
+        بريوش توينز
+      </h1>
+      <p class="text-[11px] sm:text-xs font-bold tracking-[0.28em] text-brand mt-1 uppercase">
+        TWINES CROISSANT
+      </p>
+      <p class="text-xs text-espresso/60 mt-2 font-medium">
+        اختر طلبك المفضل واستمتع بأطيب المخبوزات والمشروبات
+      </p>
+    </div>
+  </header>
+
+  <!-- ==================== Sticky Search & Category Tabs ==================== -->
+  <div class="sticky top-0 z-30 bg-cream/95 backdrop-blur-md border-b border-cream-dark shadow-sm">
+    <div class="max-w-3xl mx-auto px-4 pt-3 pb-2">
+      <!-- Search Bar -->
+      <div class="relative mb-3">
+        <svg class="w-4 h-4 text-brown/50 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="ابحث عن صنف... (مثال: نوتيلا، كريب، مانجا)"
+          class="w-full bg-white text-sm text-espresso placeholder:text-espresso/40 border border-cream-dark focus:border-brand focus:ring-2 focus:ring-brand/15 rounded-2xl py-2.5 pr-10 pl-10 outline-none transition-all shadow-card"
+        />
+        <button
+          id="clearSearchBtn"
+          type="button"
+          aria-label="مسح البحث"
+          class="hidden absolute left-3 top-1/2 -translate-y-1/2 text-espresso/40 hover:text-brand p-1 rounded-full transition-colors"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Scrollable Category Tabs -->
+      <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1.5">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Main Menu Content ==================== -->
+  <main class="max-w-3xl mx-auto px-4 pt-5">
+    <div id="menuContainer" class="space-y-8">
+      <!-- Menu sections & cards populated by JS -->
+    </div>
+
+    <!-- Empty Search State -->
+    <div id="emptyState" class="hidden text-center py-16 px-4">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-cream-dark flex items-center justify-center text-brand">
+        <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-brown">لا توجد نتائج مطابقة</h3>
+      <p class="text-sm text-espresso/60 mt-1">جرب البحث بكلمة أخرى أو تصفح جميع الأقسام</p>
+      <button
+        id="resetFiltersBtn"
+        type="button"
+        class="mt-4 bg-brand hover:bg-brand-dark text-white font-bold text-sm px-5 py-2.5 rounded-full shadow-card transition-all active:scale-95"
+      >
+        عرض كل الأصناف
+      </button>
+    </div>
+  </main>
+
+  <!-- ==================== Footer ==================== -->
+  <footer class="max-w-3xl mx-auto px-4 pt-10 pb-6 text-center">
+    <div class="border-t border-cream-dark pt-5">
+      <p class="text-xs font-bold text-brown">مقهى بريوش توينز — TWINES CROISSANT</p>
+      <p class="text-[11px] text-espresso/50 mt-1">جميع الأسعار بالدينار الليبي (د.ل)</p>
+    </div>
+  </footer>
+
+  <!-- ==================== Floating Cart Bar ==================== -->
+  <div
+    id="cartFloatingBar"
+    class="fixed bottom-4 left-4 right-4 z-40 max-w-3xl mx-auto transition-all duration-300 translate-y-28 opacity-0 pointer-events-none"
+  >
+    <button
+      id="openCartBtn"
+      type="button"
+      class="w-full bg-espresso hover:bg-brown text-white rounded-2xl px-4 py-3.5 shadow-float flex items-center justify-between transition-all active:scale-[0.98]"
+    >
+      <div class="flex items-center gap-3">
+        <span
+          id="cartCountBadge"
+          class="bg-brand text-white text-xs font-black min-w-[28px] h-7 px-2 rounded-xl flex items-center justify-center shadow-inner"
+        >
+          0
+        </span>
+        <span class="font-bold text-sm sm:text-base">عرض سلة الطلب</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="cartTotalBar" class="font-black text-base sm:text-lg text-amber-300">0 د.ل</span>
+        <svg class="w-4 h-4 text-white/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m18 15-6-6-6 6"></path>
+        </svg>
+      </div>
+    </button>
+  </div>
+
+  <!-- ==================== Slide-up Cart Drawer ==================== -->
+  <div id="cartModal" class="fixed inset-0 z-50 hidden" aria-modal="true" role="dialog">
+    <div id="cartBackdrop" class="drawer-backdrop absolute inset-0 bg-espresso/50 backdrop-blur-[2px] opacity-0"></div>
+    <div
+      id="cartPanel"
+      class="drawer-panel absolute bottom-0 left-0 right-0 max-w-3xl mx-auto bg-white rounded-t-3xl shadow-2xl max-h-[85vh] flex flex-col translate-y-full"
+    >
+      <!-- Handle -->
+      <div class="flex justify-center pt-3 pb-1">
+        <div class="w-12 h-1.5 rounded-full bg-cream-dark"></div>
+      </div>
+
+      <!-- Drawer Header -->
+      <div class="flex items-center justify-between px-5 py-3 border-b border-cream-dark">
+        <div>
+          <h2 class="text-lg font-black text-brown">سلة الطلب</h2>
+          <p id="cartDrawerSubtitle" class="text-xs text-espresso/60 font-medium">0 أصناف</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            id="clearCartBtn"
+            type="button"
+            class="text-xs font-bold text-red-600 hover:bg-red-50 px-3 py-1.5 rounded-full transition-colors"
+          >
+            إفراغ السلة
+          </button>
+          <button
+            id="closeCartBtn"
+            type="button"
+            aria-label="إغلاق السلة"
+            class="w-9 h-9 rounded-full bg-cream hover:bg-cream-dark flex items-center justify-center text-espresso transition-colors"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18"></path>
+              <path d="m6 6 12 12"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Cart Items List -->
+      <div id="cartItemsList" class="overflow-y-auto px-5 py-3 space-y-3 flex-1">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Cart Footer Summary -->
+      <div class="border-t border-cream-dark bg-cream/60 px-5 py-4 rounded-b-none">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-sm font-bold text-espresso/80">الإجمالي الكلي</span>
+          <span id="cartTotalDrawer" class="text-xl font-black text-brown">0 د.ل</span>
+        </div>
+        <button
+          id="copyOrderBtn"
+          type="button"
+          class="w-full bg-brand hover:bg-brand-dark text-white font-bold text-sm py-3.5 rounded-2xl shadow-card flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+          </svg>
+          <span>نسخ تفاصيل الطلب</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== QR Code Modal ==================== -->
+  <div id="qrModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" aria-modal="true" role="dialog">
+    <div id="qrBackdrop" class="absolute inset-0 bg-espresso/55 backdrop-blur-[2px]"></div>
+    <div class="relative bg-white rounded-3xl shadow-2xl w-full max-w-xs p-6 text-center z-10 animate-fade-up">
+      <button
+        id="closeQrBtn"
+        type="button"
+        aria-label="إغلاق"
+        class="absolute left-4 top-4 w-8 h-8 rounded-full bg-cream hover:bg-cream-dark flex items-center justify-center text-espresso transition-colors"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 6 6 18"></path>
+          <path d="m6 6 12 12"></path>
+        </svg>
+      </button>
+
+      <h3 class="text-lg font-black text-brown">رمز QR للمنيو</h3>
+      <p class="text-xs text-espresso/60 mt-1 mb-4">امسح الرمز بكاميرا الهاتف لفتح المنيو</p>
+
+      <div class="bg-cream p-4 rounded-2xl border border-brand/20 inline-flex items-center justify-center mx-auto mb-4 shadow-inner">
+        <div id="qrcode" class="bg-white p-2 rounded-xl"></div>
+      </div>
+
+      <p class="text-xs font-bold text-brand mb-3">بريوش توينز — TWINES CROISSANT</p>
+
+      <button
+        id="copyLinkBtn"
+        type="button"
+        class="w-full bg-espresso hover:bg-brown text-white font-bold text-xs py-3 rounded-xl flex items-center justify-center gap-2 transition-all active:scale-95"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+        </svg>
+        <span>نسخ رابط المنيو</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== Toast Notification ==================== -->
+  <div
+    id="toast"
+    class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-[60] bg-espresso text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-float whitespace-nowrap"
+  ></div>
+
+  <!-- ==================== Application Script ==================== -->
+  <script>
+    /**
+     * Full menu dataset for مقهى بريوش توينز (TWINES CROISSANT)
+     * Currency: د.ل (Libyan Dinar)
+     */
+    const MENU_CATEGORIES = [
+      { id: 'all', name: 'الكل' },
+      { id: 'brioche', name: 'بريوش' },
+      { id: 'donut', name: 'دونت' },
+      { id: 'cinnabon', name: 'سنابون' },
+      { id: 'pastries', name: 'المعجنات' },
+      { id: 'hot', name: 'المشروبات الساخنة' },
+      { id: 'addons', name: 'الإضافات' },
+      { id: 'juices', name: 'عصائر' },
+      { id: 'frozen', name: 'مثلجات' },
+      { id: 'box', name: 'بوكس' }
+    ];
+
+    const MENU_ITEMS = [
+      // 1. بريوش
+      { id: 'b1', category: 'brioche', name: 'كرفل', price: 15 },
+      { id: 'b2', category: 'brioche', name: 'بريوش نوتيلا', price: 12 },
+      { id: 'b3', category: 'brioche', name: 'بريوش توينز', price: 17 },
+      { id: 'b4', category: 'brioche', name: 'بريوش بستاشيو', price: 15 },
+      { id: 'b5', category: 'brioche', name: 'بريوش لوتس', price: 12 },
+      { id: 'b6', category: 'brioche', name: 'بريوش نوقا', price: 13 },
+      { id: 'b7', category: 'brioche', name: 'بريوش جبنه + عسل + زعتر', price: 14 },
+      { id: 'b8', category: 'brioche', name: 'بريوش زبدة + عسل + مكسرات', price: 10 },
+      { id: 'b9', category: 'brioche', name: 'بريوش ساده', price: 8 },
+      { id: 'b10', category: 'brioche', name: 'بريوش مكس بستاشيو', price: 15 },
+      { id: 'b11', category: 'brioche', name: 'بريوش مكس لوتس', price: 15 },
+      { id: 'b12', category: 'brioche', name: 'بريوش مكس نوقا', price: 15 },
+      { id: 'b13', category: 'brioche', name: 'بريوش مكس كندر', price: 17 },
+      { id: 'b14', category: 'brioche', name: 'بريوش دبي', price: 17 },
+      { id: 'b15', category: 'brioche', name: 'بريوش موز', price: 15 },
+
+      // 2. دونت
+      { id: 'd1', category: 'donut', name: 'دونت نوتيلا', price: 12 },
+      { id: 'd2', category: 'donut', name: 'دونت بستاشيو', price: 15 },
+      { id: 'd3', category: 'donut', name: 'دونت لوتس', price: 12 },
+      { id: 'd4', category: 'donut', name: 'دونت نوقا', price: 15 },
+
+      // 3. سنابون
+      { id: 'c1', category: 'cinnabon', name: 'سنابون نوتيلا', price: 20 },
+      { id: 'c2', category: 'cinnabon', name: 'سنابون بستاشيو', price: 23 },
+      { id: 'c3', category: 'cinnabon', name: 'سنابون لوتس', price: 20 },
+      { id: 'c4', category: 'cinnabon', name: 'سنابون نوقا', price: 23 },
+      { id: 'c5', category: 'cinnabon', name: 'سنابون مكس', price: 25 },
+
+      // 4. المعجنات
+      { id: 'p1', category: 'pastries', name: 'كريب كلاسيك', price: 30 },
+      { id: 'p2', category: 'pastries', name: 'كريب توينز', price: 35 },
+      { id: 'p3', category: 'pastries', name: 'كريب دبي', price: 30 },
+      { id: 'p4', category: 'pastries', name: 'كريب كندر', price: 45 },
+      { id: 'p5', category: 'pastries', name: 'كريب نوتيلا', price: 25 },
+      { id: 'p6', category: 'pastries', name: 'كريب رول', price: 20 },
+      { id: 'p7', category: 'pastries', name: 'كريب مكس', price: 28 },
+      { id: 'p8', category: 'pastries', name: 'بان كيك 12', price: 20 },
+      { id: 'p9', category: 'pastries', name: 'بان كيك 15', price: 23 },
+      { id: 'p10', category: 'pastries', name: 'بان كيك توينز', price: 28 },
+      { id: 'p11', category: 'pastries', name: 'وفل', price: 25 },
+      { id: 'p12', category: 'pastries', name: 'اختراع', price: 25 },
+
+      // 5. المشروبات الساخنة
+      { id: 'h1', category: 'hot', name: 'سبسيان', price: 5 },
+      { id: 'h2', category: 'hot', name: 'سنترا', price: 10 },
+      { id: 'h3', category: 'hot', name: 'سنترا توينز', price: 15 },
+      { id: 'h4', category: 'hot', name: 'سنترا تام', price: 22 },
+      { id: 'h5', category: 'hot', name: 'قهوة عربيه', price: 5 },
+      { id: 'h6', category: 'hot', name: 'قهوة عربيه دبل', price: 7 },
+      { id: 'h7', category: 'hot', name: 'شاهي تونسي', price: 3 },
+      { id: 'h8', category: 'hot', name: 'كابتشينوا ايطالي', price: 8 },
+      { id: 'h9', category: 'hot', name: 'كابتشينوا عمره', price: 5 },
+      { id: 'h10', category: 'hot', name: 'مكياطه', price: 4 },
+      { id: 'h11', category: 'hot', name: 'مكياطه دبل', price: 6 },
+      { id: 'h12', category: 'hot', name: 'نسكافيه', price: 8 },
+      { id: 'h13', category: 'hot', name: 'نسكافيه تام', price: 14 },
+      { id: 'h14', category: 'hot', name: 'هوت شوكلت (وسط)', price: 15 },
+      { id: 'h15', category: 'hot', name: 'هوت شوكلت (كبير)', price: 20 },
+      { id: 'h16', category: 'hot', name: 'ماء', price: 1 },
+
+      // 6. الإضافات
+      { id: 'a1', category: 'addons', name: 'اضافه نوتيلا', price: 4 },
+      { id: 'a2', category: 'addons', name: 'اضافه لوتس', price: 4 },
+      { id: 'a3', category: 'addons', name: 'اضافه نوقه', price: 4 },
+      { id: 'a4', category: 'addons', name: 'اضافه بستاشيو', price: 4 },
+      { id: 'a5', category: 'addons', name: 'اضافه موز', price: 3 },
+      { id: 'a6', category: 'addons', name: 'اضافه مكسرات', price: 3 },
+
+      // 7. عصائر
+      { id: 'j1', category: 'juices', name: 'مانجا', price: 10 },
+      { id: 'j2', category: 'juices', name: 'فروله', price: 9 },
+      { id: 'j3', category: 'juices', name: 'جوافه', price: 10 },
+      { id: 'j4', category: 'juices', name: 'موز', price: 10 },
+      { id: 'j5', category: 'juices', name: 'مانجا مكسرات', price: 14 },
+      { id: 'j6', category: 'juices', name: 'جوافه نعناع', price: 10 },
+      { id: 'j7', category: 'juices', name: 'ليمون نعناع', price: 10 },
+      { id: 'j8', category: 'juices', name: 'فروبيه فروله', price: 12 },
+      { id: 'j9', category: 'juices', name: 'فروبيه مانجا', price: 12 },
+      { id: 'j10', category: 'juices', name: 'موز + لوز + تمر', price: 14 },
+      { id: 'j11', category: 'juices', name: 'افوكادوا', price: 20 },
+      { id: 'j12', category: 'juices', name: 'افوكادوا تام', price: 25 },
+      { id: 'j13', category: 'juices', name: 'مانجا 1 لتر', price: 30 },
+      { id: 'j14', category: 'juices', name: 'فروله 1 لتر', price: 25 },
+      { id: 'j15', category: 'juices', name: 'مانجا مكسرات 1 لتر', price: 38 },
+      { id: 'j16', category: 'juices', name: 'جوافه 1 لتر', price: 25 },
+      { id: 'j17', category: 'juices', name: 'فروبيه فروله 1 لتر', price: 35 },
+      { id: 'j18', category: 'juices', name: 'فروبيه مانجا 1 لتر', price: 35 },
+      { id: 'j19', category: 'juices', name: 'جوافه مكسرات 1 لتر', price: 38 },
+
+      // 8. مثلجات
+      { id: 'f1', category: 'frozen', name: 'ملك شيك نوتيلا', sizes: [{ label: 'وسط', price: 20 }, { label: 'كبير', price: 28 }] },
+      { id: 'f2', category: 'frozen', name: 'ملك شيك لوتس', sizes: [{ label: 'وسط', price: 20 }, { label: 'كبير', price: 28 }] },
+      { id: 'f3', category: 'frozen', name: 'ملك شيك نوتا', sizes: [{ label: 'وسط', price: 23 }, { label: 'كبير', price: 30 }] },
+      { id: 'f4', category: 'frozen', name: 'ملك شيك بستاشيو', sizes: [{ label: 'وسط', price: 23 }, { label: 'كبير', price: 30 }] },
+      { id: 'f5', category: 'frozen', name: 'ملك شيك اوريو', sizes: [{ label: 'وسط', price: 20 }, { label: 'كبير', price: 28 }] },
+      { id: 'f6', category: 'frozen', name: 'ملك شيك كندر', sizes: [{ label: 'وسط', price: 23 }, { label: 'كبير', price: 30 }] },
+      { id: 'f7', category: 'frozen', name: 'ملك شيك مكس', sizes: [{ label: 'وسط', price: 25 }, { label: 'كبير', price: 30 }] },
+      { id: 'f8', category: 'frozen', name: 'سموذي فروله', price: 25 },
+      { id: 'f9', category: 'frozen', name: 'سموذي مانجا', price: 25 },
+      { id: 'f10', category: 'frozen', name: 'ايس فربتشينو', price: 20 },
+      { id: 'f11', category: 'frozen', name: 'مخيتو ردبول', price: 28 },
+      { id: 'f12', category: 'frozen', name: 'مخيتو مكس فلاي', price: 25 },
+      { id: 'f13', category: 'frozen', name: 'مخيتو سفن', price: 25 },
+      { id: 'f14', category: 'frozen', name: 'ايس كريم (وسط)', price: 10 },
+      { id: 'f15', category: 'frozen', name: 'ايس كريم (كبير)', price: 17 },
+      { id: 'f16', category: 'frozen', name: 'ايس كريم شوكلاته', sizes: [{ label: 'وسط', price: 7 }, { label: 'كبير', price: 10 }] },
+      { id: 'f17', category: 'frozen', name: 'ايس كريم فانيلا', sizes: [{ label: 'وسط', price: 7 }, { label: 'كبير', price: 10 }] },
+      { id: 'f18', category: 'frozen', name: 'سلاش توت', sizes: [{ label: 'وسط', price: 10 }, { label: 'كبير', price: 20 }] },
+      { id: 'f19', category: 'frozen', name: 'سلاش مانجا', sizes: [{ label: 'وسط', price: 10 }, { label: 'كبير', price: 20 }] },
+      { id: 'f20', category: 'frozen', name: 'سلاش مكس', sizes: [{ label: 'وسط', price: 10 }, { label: 'كبير', price: 20 }] },
+      { id: 'f21', category: 'frozen', name: 'فروليتا', price: 20 },
+
+      // 9. بوكس
+      { id: 'x1', category: 'box', name: 'بوكس كبدة', price: 200 },
+      { id: 'x2', category: 'box', name: 'بوكس حلو', price: 180 }
+    ];
+
+    // App State
+    let activeCategory = 'all';
+    let searchQuery = '';
+    // Map of itemId -> selected size index for multi-size items
+    const selectedSizes = {};
+    // Cart items array: [{ key, id, name, sizeLabel, price, qty }]
+    let cart = [];
+    let qrGenerated = false;
+    let toastTimer = null;
+
+    // DOM Elements
+    const categoryTabsEl = document.getElementById('categoryTabs');
+    const menuContainerEl = document.getElementById('menuContainer');
+    const emptyStateEl = document.getElementById('emptyState');
+    const searchInputEl = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+
+    // Cart DOM
+    const cartFloatingBar = document.getElementById('cartFloatingBar');
+    const cartCountBadge = document.getElementById('cartCountBadge');
+    const cartTotalBar = document.getElementById('cartTotalBar');
+    const openCartBtn = document.getElementById('openCartBtn');
+    const closeCartBtn = document.getElementById('closeCartBtn');
+    const cartModal = document.getElementById('cartModal');
+    const cartBackdrop = document.getElementById('cartBackdrop');
+    const cartPanel = document.getElementById('cartPanel');
+    const cartItemsList = document.getElementById('cartItemsList');
+    const cartDrawerSubtitle = document.getElementById('cartDrawerSubtitle');
+    const cartTotalDrawer = document.getElementById('cartTotalDrawer');
+    const clearCartBtn = document.getElementById('clearCartBtn');
+    const copyOrderBtn = document.getElementById('copyOrderBtn');
+
+    // QR Modal DOM
+    const openQrBtn = document.getElementById('openQrBtn');
+    const closeQrBtn = document.getElementById('closeQrBtn');
+    const qrModal = document.getElementById('qrModal');
+    const qrBackdrop = document.getElementById('qrBackdrop');
+    const copyLinkBtn = document.getElementById('copyLinkBtn');
+    const toastEl = document.getElementById('toast');
+
+    /**
+     * Show temporary toast notification
+     */
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.remove('hidden', 'toast-show');
+      void toastEl.offsetWidth; // trigger reflow
+      toastEl.classList.add('toast-show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add('hidden');
+      }, 2200);
+    }
+
+    /**
+     * Copy text to clipboard safely (works inside iframes)
+     */
+    function copyToClipboard(text, successMsg) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        showToast(successMsg);
+      } catch (err) {
+        showToast('تعذر النسخ، حاول مرة أخرى');
+      }
+    }
+
+    /**
+     * Render sticky horizontal category tabs
+     */
+    function renderCategoryTabs() {
+      categoryTabsEl.innerHTML = MENU_CATEGORIES.map(cat => {
+        const isActive = activeCategory === cat.id;
+        return `
+          <button
+            type="button"
+            data-cat="${cat.id}"
+            class="cat-tab shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all active:scale-95 ${
+              isActive
+                ? 'bg-brand text-white shadow-card'
+                : 'bg-white text-espresso/80 hover:bg-cream-dark border border-cream-dark'
+            }"
+          >
+            ${cat.name}
+          </button>
+        `;
+      }).join('');
+
+      // Attach listeners
+      categoryTabsEl.querySelectorAll('.cat-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.getAttribute('data-cat');
+          renderCategoryTabs();
+          renderMenu();
+          btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        });
+      });
+    }
+
+    /**
+     * Get quantity of a specific cart key
+     */
+    function getItemQty(key) {
+      const found = cart.find(i => i.key === key);
+      return found ? found.qty : 0;
+    }
+
+    /**
+     * Add item to cart
+     */
+    function addToCart(itemId) {
+      const item = MENU_ITEMS.find(i => i.id === itemId);
+      if (!item) return;
+
+      let price = item.price;
+      let sizeLabel = null;
+      let key = item.id;
+
+      if (item.sizes && item.sizes.length) {
+        const sIdx = selectedSizes[item.id] ?? 0;
+        const sizeObj = item.sizes[sIdx];
+        price = sizeObj.price;
+        sizeLabel = sizeObj.label;
+        key = `${item.id}_${sIdx}`;
+      }
+
+      const existing = cart.find(i => i.key === key);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ key, id: item.id, name: item.name, sizeLabel, price, qty: 1 });
+      }
+
+      updateCartUI();
+      renderMenu();
+      showToast(`تمت إضافة "${item.name}"${sizeLabel ? ` (${sizeLabel})` : ''}`);
+    }
+
+    /**
+     * Change quantity of an item in cart
+     */
+    function changeCartQty(key, delta) {
+      const idx = cart.findIndex(i => i.key === key);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) {
+        cart.splice(idx, 1);
+      }
+      updateCartUI();
+      renderMenu();
+      renderCartDrawerItems();
+    }
+
+    /**
+     * Render menu sections and item cards
+     */
+    function renderMenu() {
+      const q = searchQuery.trim().toLowerCase();
+
+      const filtered = MENU_ITEMS.filter(item => {
+        const matchCat = activeCategory === 'all' || item.category === activeCategory;
+        const matchQuery = !q || item.name.toLowerCase().includes(q);
+        return matchCat && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        menuContainerEl.innerHTML = '';
+        emptyStateEl.classList.remove('hidden');
+        return;
+      }
+      emptyStateEl.classList.add('hidden');
+
+      // Group filtered items by category preserving order
+      const groups = MENU_CATEGORIES.filter(c => c.id !== 'all')
+        .map(cat => ({
+          cat,
+          items: filtered.filter(i => i.category === cat.id)
+        }))
+        .filter(g => g.items.length > 0);
+
+      menuContainerEl.innerHTML = groups.map(group => `
+        <section class="animate-fade-up">
+          <div class="flex items-center justify-between mb-3 px-1">
+            <h2 class="text-lg sm:text-xl font-black text-brown flex items-center gap-2">
+              <span class="w-1.5 h-5 rounded-full bg-brand inline-block"></span>
+              ${group.cat.name}
+            </h2>
+            <span class="text-xs font-bold text-brown/60 bg-cream-dark px-2.5 py-0.5 rounded-full">
+              ${group.items.length}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${group.items.map(item => renderItemCard(item)).join('')}
+          </div>
+        </section>
+      `).join('');
+
+      // Attach size selector listeners
+      menuContainerEl.querySelectorAll('.size-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const itemId = btn.getAttribute('data-item-id');
+          const sIdx = parseInt(btn.getAttribute('data-size-idx'), 10);
+          selectedSizes[itemId] = sIdx;
+          renderMenu();
+        });
+      });
+
+      // Attach add button listeners
+      menuContainerEl.querySelectorAll('.add-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const itemId = btn.getAttribute('data-item-id');
+          addToCart(itemId);
+        });
+      });
+    }
+
+    /**
+     * Render a single menu item card
+     */
+    function renderItemCard(item) {
+      const hasSizes = Array.isArray(item.sizes) && item.sizes.length > 0;
+      const sIdx = hasSizes ? (selectedSizes[item.id] ?? 0) : 0;
+      const activePrice = hasSizes ? item.sizes[sIdx].price : item.price;
+      const cartKey = hasSizes ? `${item.id}_${sIdx}` : item.id;
+      const qty = getItemQty(cartKey);
+
+      const sizeSelectorHtml = hasSizes
+        ? `
+          <div class="flex items-center gap-1.5 mt-2.5">
+            ${item.sizes.map((sz, idx) => {
+              const selected = idx === sIdx;
+              return `
+                <button
+                  type="button"
+                  data-item-id="${item.id}"
+                  data-size-idx="${idx}"
+                  class="size-btn flex-1 text-[11px] font-bold py-1.5 px-2 rounded-xl border transition-all active:scale-95 ${
+                    selected
+                      ? 'bg-brand/10 border-brand text-brand-dark'
+                      : 'bg-cream border-cream-dark text-espresso/70 hover:bg-cream-dark'
+                  }"
+                >
+                  ${sz.label} • ${sz.price} د.ل
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `
+        : '';
+
+      return `
+        <article class="bg-white rounded-2xl p-4 shadow-card border border-cream-dark/80 hover:border-brand/30 transition-all flex flex-col justify-between">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <h3 class="font-bold text-sm sm:text-base text-espresso leading-snug">
+                ${item.name}
+              </h3>
+              <div class="mt-1.5 flex items-baseline gap-1">
+                <span class="font-black text-base text-brand">${activePrice}</span>
+                <span class="text-xs font-bold text-brown/70">د.ل</span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              data-item-id="${item.id}"
+              aria-label="إضافة ${item.name}"
+              class="add-btn relative shrink-0 w-10 h-10 rounded-xl bg-brand hover:bg-brand-dark text-white flex items-center justify-center shadow-sm transition-all active:scale-90"
+            >
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14"></path>
+                <path d="M5 12h14"></path>
+              </svg>
+              ${qty > 0 ? `
+                <span class="absolute -top-1.5 -right-1.5 bg-espresso text-white text-[10px] font-black min-w-[20px] h-5 px-1 rounded-full flex items-center justify-center border-2 border-white">
+                  ${qty}
+                </span>
+              ` : ''}
+            </button>
+          </div>
+          ${sizeSelectorHtml}
+        </article>
+      `;
+    }
+
+    /**
+     * Update floating cart bar & counts
+     */
+    function updateCartUI() {
+      const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
+      const totalPrice = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+
+      cartCountBadge.textContent = totalQty;
+      cartTotalBar.textContent = `${totalPrice} د.ل`;
+      cartTotalDrawer.textContent = `${totalPrice} د.ل`;
+      cartDrawerSubtitle.textContent = totalQty === 1 ? 'صنف واحد' : `${totalQty} أصناف`;
+
+      if (totalQty > 0) {
+        cartFloatingBar.classList.remove('translate-y-28', 'opacity-0', 'pointer-events-none');
+      } else {
+        cartFloatingBar.classList.add('translate-y-28', 'opacity-0', 'pointer-events-none');
+      }
+    }
+
+    /**
+     * Render cart items inside slide-up drawer
+     */
+    function renderCartDrawerItems() {
+      if (cart.length === 0) {
+        cartItemsList.innerHTML = `
+          <div class="text-center py-10">
+            <p class="text-sm font-bold text-espresso/60">السلة فارغة حالياً</p>
+            <p class="text-xs text-espresso/40 mt-1">أضف أصنافاً من المنيو لبدء طلبك</p>
+          </div>
+        `;
+        return;
+      }
+
+      cartItemsList.innerHTML = cart.map(item => `
+        <div class="flex items-center justify-between gap-3 bg-cream/70 rounded-2xl p-3 border border-cream-dark">
+          <div class="min-w-0 flex-1">
+            <h4 class="font-bold text-sm text-espresso truncate">
+              ${item.name}
+              ${item.sizeLabel ? `<span class="text-xs font-semibold text-brand">(${item.sizeLabel})</span>` : ''}
+            </h4>
+            <p class="text-xs font-bold text-brown/75 mt-0.5">${item.price * item.qty} د.ل</p>
+          </div>
+
+          <div class="flex items-center gap-1.5 bg-white rounded-xl p-1 border border-cream-dark shadow-sm">
+            <button
+              type="button"
+              data-key="${item.key}"
+              data-delta="1"
+              class="qty-btn w-7 h-7 rounded-lg bg-brand/10 hover:bg-brand text-brand hover:text-white flex items-center justify-center font-black transition-colors"
+              aria-label="زيادة الكمية"
+            >+</button>
+            <span class="min-w-[24px] text-center text-sm font-black text-espresso">${item.qty}</span>
+            <button
+              type="button"
+              data-key="${item.key}"
+              data-delta="-1"
+              class="qty-btn w-7 h-7 rounded-lg bg-cream hover:bg-red-100 text-espresso hover:text-red-600 flex items-center justify-center font-black transition-colors"
+              aria-label="إنقاص الكمية"
+            >−</button>
+          </div>
+        </div>
+      `).join('');
+
+      cartItemsList.querySelectorAll('.qty-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-key');
+          const delta = parseInt(btn.getAttribute('data-delta'), 10);
+          changeCartQty(key, delta);
+        });
+      });
+    }
+
+    /**
+     * Open / Close Cart Drawer
+     */
+    function openCartDrawer() {
+      renderCartDrawerItems();
+      cartModal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      requestAnimationFrame(() => {
+        cartBackdrop.classList.remove('opacity-0');
+        cartPanel.classList.remove('translate-y-full');
+      });
+    }
+
+    function closeCartDrawer() {
+      cartBackdrop.classList.add('opacity-0');
+      cartPanel.classList.add('translate-y-full');
+      document.body.style.overflow = '';
+      setTimeout(() => {
+        cartModal.classList.add('hidden');
+      }, 280);
+    }
+
+    /**
+     * Open / Close QR Code Modal
+     */
+    function openQrModal() {
+      qrModal.classList.remove('hidden');
+      qrModal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+
+      if (!qrGenerated) {
+        const container = document.getElementById('qrcode');
+        container.innerHTML = '';
+        try {
+          new QRCode(container, {
+            text: window.location.href,
+            width: 190,
+            height: 190,
+            colorDark: '#4A2208',
+            colorLight: '#FFFFFF',
+            correctLevel: QRCode.CorrectLevel.H
+          });
+          qrGenerated = true;
+        } catch (err) {
+          container.innerHTML = '<p class="text-xs text-red-600 p-4">تعذر توليد رمز QR</p>';
+        }
+      }
+    }
+
+    function closeQrModal() {
+      qrModal.classList.add('hidden');
+      qrModal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    // Event Listeners
+    searchInputEl.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      clearSearchBtn.classList.toggle('hidden', !searchQuery);
+      renderMenu();
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      searchQuery = '';
+      searchInputEl.value = '';
+      clearSearchBtn.classList.add('hidden');
+      renderMenu();
+      searchInputEl.focus();
+    });
+
+    resetFiltersBtn.addEventListener('click', () => {
+      searchQuery = '';
+      activeCategory = 'all';
+      searchInputEl.value = '';
+      clearSearchBtn.classList.add('hidden');
+      renderCategoryTabs();
+      renderMenu();
+    });
+
+    openCartBtn.addEventListener('click', openCartDrawer);
+    closeCartBtn.addEventListener('click', closeCartDrawer);
+    cartBackdrop.addEventListener('click', closeCartDrawer);
+
+    clearCartBtn.addEventListener('click', () => {
+      if (cart.length === 0) return;
+      cart = [];
+      updateCartUI();
+      renderCartDrawerItems();
+      renderMenu();
+      showToast('تم إفراغ السلة');
+    });
+
+    copyOrderBtn.addEventListener('click', () => {
+      if (cart.length === 0) {
+        showToast('السلة فارغة');
+        return;
+      }
+      const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      const lines = [
+        'طلب جديد - مقهى بريوش توينز',
+        '------------------------',
+        ...cart.map(i => `• ${i.name}${i.sizeLabel ? ` (${i.sizeLabel})` : ''} × ${i.qty} = ${i.price * i.qty} د.ل`),
+        '------------------------',
+        `الإجمالي: ${total} د.ل`
+      ];
+      copyToClipboard(lines.join('\n'), 'تم نسخ تفاصيل الطلب بنجاح');
+    });
+
+    openQrBtn.addEventListener('click', openQrModal);
+    closeQrBtn.addEventListener('click', closeQrModal);
+    qrBackdrop.addEventListener('click', closeQrModal);
+
+    copyLinkBtn.addEventListener('click', () => {
+      copyToClipboard(window.location.href, 'تم نسخ رابط المنيو');
+    });
+
+    // Initial Render
+    renderCategoryTabs();
+    renderMenu();
+    updateCartUI();
+  </script>
+</body>
+</html>
+```
